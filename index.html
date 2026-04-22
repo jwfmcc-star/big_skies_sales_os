@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Big Skies — Sales OS</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+  --sky: #1a3a4a;
+  --sky-mid: #2a5568;
+  --sky-light: #e8f4f8;
+  --gold: #c9a96e;
+  --gold-light: #f5edd8;
+  --sage: #7a9e87;
+  --dust: #f7f3ee;
+  --sand: #e8ddd0;
+  --ink: #1c1c1c;
+  --muted: #6b7280;
+  --border: #e2d9cf;
+  --white: #ffffff;
+  --danger: #c0392b;
+  --success: #27ae60;
+  --warn: #e67e22;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--dust); color: var(--ink); min-height: 100vh; }
+
+/* SIDEBAR */
+.layout { display: flex; min-height: 100vh; }
+.sidebar { width: 220px; background: var(--sky); color: white; display: flex; flex-direction: column; flex-shrink: 0; position: fixed; top: 0; left: 0; height: 100vh; z-index: 100; }
+.sidebar-logo { padding: 24px 20px 16px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.sidebar-logo h1 { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--gold); letter-spacing: .02em; }
+.sidebar-logo p { font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: .1em; text-transform: uppercase; margin-top: 2px; }
+.sidebar-nav { padding: 16px 12px; flex: 1; }
+.nav-section { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,0.3); padding: 12px 8px 6px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 7px; cursor: pointer; font-size: 13px; color: rgba(255,255,255,0.7); transition: all .15s; margin-bottom: 2px; }
+.nav-item:hover { background: rgba(255,255,255,0.08); color: white; }
+.nav-item.active { background: var(--gold); color: var(--sky); font-weight: 600; }
+.nav-item svg { width: 15px; height: 15px; flex-shrink: 0; }
+.sidebar-team { padding: 16px 12px; border-top: 1px solid rgba(255,255,255,0.1); }
+.team-label { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 8px; }
+.team-member { display: flex; align-items: center; gap: 8px; padding: 5px 4px; font-size: 12px; color: rgba(255,255,255,0.6); }
+.avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--sky-mid); display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 600; color: var(--gold); flex-shrink: 0; }
+.av-lg { width: 36px; height: 36px; font-size: 13px; }
+
+/* MAIN */
+.main { margin-left: 220px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+.topbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+.topbar h2 { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--sky); }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+.content { padding: 28px; flex: 1; }
+
+/* BUTTONS */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: all .15s; font-family: inherit; }
+.btn-primary { background: var(--sky); color: white; }
+.btn-primary:hover { background: var(--sky-mid); }
+.btn-gold { background: var(--gold); color: var(--sky); }
+.btn-gold:hover { background: #b8944f; }
+.btn-outline { background: white; color: var(--ink); border: 1px solid var(--border); }
+.btn-outline:hover { border-color: var(--sky); color: var(--sky); }
+.btn-danger { background: var(--danger); color: white; }
+.btn-sm { padding: 5px 11px; font-size: 12px; }
+.btn-icon { padding: 7px; border-radius: 7px; background: white; border: 1px solid var(--border); cursor: pointer; display: inline-flex; align-items: center; }
+.btn-icon:hover { border-color: var(--sky); }
+
+/* CARDS */
+.card { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+.card-sm { padding: 14px 16px; }
+
+/* STATS ROW */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+.stat-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); }
+.stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+.stat-value { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--sky); }
+.stat-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+/* TABLE */
+.table-wrap { background: white; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.table-header { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+table { width: 100%; border-collapse: collapse; }
+thead th { text-align: left; padding: 10px 16px; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; background: var(--dust); border-bottom: 1px solid var(--border); }
+tbody tr { border-bottom: 1px solid var(--border); cursor: pointer; transition: background .1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--dust); }
+tbody td { padding: 12px 16px; font-size: 13px; color: var(--ink); }
+
+/* BADGES */
+.badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+.badge-active { background: #d4edda; color: #1a6b3a; }
+.badge-warm { background: #fde8d0; color: #8b4513; }
+.badge-cold { background: #e8e8e8; color: #555; }
+.badge-prospect { background: var(--sky-light); color: var(--sky); }
+.badge-new { background: var(--sky-light); color: var(--sky); }
+.badge-converted { background: #d4edda; color: #1a6b3a; }
+.badge-dismissed { background: #e8e8e8; color: #555; }
+.badge-dmc { background: var(--gold-light); color: #7a5c1e; }
+.badge-agent { background: var(--sky-light); color: var(--sky); }
+.badge-operator { background: #f0e8f5; color: #5a3571; }
+
+/* SEARCH & FILTER */
+.filters { display: flex; gap: 10px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }
+.search-wrap { position: relative; flex: 1; min-width: 200px; }
+.search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.search-input { width: 100%; padding: 8px 12px 8px 34px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; font-family: inherit; background: white; }
+.search-input:focus { outline: none; border-color: var(--sky); }
+select.filter-select { padding: 8px 12px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; font-family: inherit; background: white; color: var(--ink); cursor: pointer; }
+select.filter-select:focus { outline: none; border-color: var(--sky); }
+
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; display: flex; align-items: flex-start; justify-content: flex-end; }
+.modal { background: white; width: 520px; height: 100vh; overflow-y: auto; box-shadow: -4px 0 32px rgba(0,0,0,0.15); display: flex; flex-direction: column; }
+.modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: white; z-index: 10; }
+.modal-header h3 { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--sky); }
+.modal-body { padding: 24px; flex: 1; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; position: sticky; bottom: 0; background: white; }
+.close-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 20px; line-height: 1; padding: 2px 6px; }
+.close-btn:hover { color: var(--ink); }
+
+/* FORM */
+.form-group { margin-bottom: 16px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 5px; letter-spacing: .04em; text-transform: uppercase; }
+input, select, textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; font-family: inherit; color: var(--ink); background: white; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--sky); box-shadow: 0 0 0 3px rgba(26,58,74,0.08); }
+textarea { resize: vertical; min-height: 80px; }
+
+/* TABS */
+.tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+.tab { padding: 10px 16px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all .15s; }
+.tab.active { color: var(--sky); border-bottom-color: var(--sky); }
+.tab:hover:not(.active) { color: var(--ink); }
+
+/* INTERACTION LOG */
+.interaction { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.interaction:last-child { border-bottom: none; }
+.interaction-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.int-type { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--gold); }
+.int-date { font-size: 11px; color: var(--muted); }
+.int-person { font-size: 11px; color: var(--sky); font-weight: 500; }
+.interaction-subject { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+.interaction-body { font-size: 12px; color: var(--muted); line-height: 1.6; white-space: pre-wrap; }
+.email-draft-box { background: var(--dust); border: 1px solid var(--border); border-radius: 7px; padding: 12px; margin-top: 8px; font-size: 12px; line-height: 1.7; white-space: pre-wrap; color: var(--ink); }
+
+/* AI COMPOSE */
+.ai-box { background: linear-gradient(135deg, var(--sky-light), var(--gold-light)); border: 1px solid var(--sand); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; }
+.ai-box h3 { font-family: 'DM Serif Display', serif; font-size: 17px; color: var(--sky); margin-bottom: 4px; }
+.ai-box p { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+.ai-result { background: white; border: 1px solid var(--border); border-radius: 7px; padding: 16px; font-size: 13px; line-height: 1.8; white-space: pre-wrap; margin-top: 14px; color: var(--ink); min-height: 120px; }
+
+/* DASHBOARD SPECIFICS */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.activity-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.activity-item:last-child { border-bottom: none; }
+.activity-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); margin-top: 4px; flex-shrink: 0; }
+.activity-text { font-size: 12px; color: var(--ink); line-height: 1.5; }
+.activity-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.qa-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; cursor: pointer; transition: all .15s; text-align: center; }
+.qa-card:hover { border-color: var(--gold); box-shadow: 0 2px 12px rgba(201,169,110,0.15); transform: translateY(-1px); }
+.qa-icon { font-size: 24px; margin-bottom: 6px; }
+.qa-label { font-size: 12px; font-weight: 500; color: var(--sky); }
+
+/* LOADING */
+.loading { display: flex; align-items: center; justify-content: center; padding: 40px; color: var(--muted); font-size: 13px; gap: 10px; }
+.spinner { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--sky); border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* EMPTY */
+.empty { text-align: center; padding: 48px 24px; color: var(--muted); }
+.empty-icon { font-size: 36px; margin-bottom: 10px; }
+.empty h3 { font-size: 15px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+.empty p { font-size: 13px; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--sky); color: white; padding: 12px 20px; border-radius: 8px; font-size: 13px; z-index: 999; box-shadow: 0 4px 20px rgba(0,0,0,0.2); animation: slideUp .2s ease; }
+.toast.error { background: var(--danger); }
+.toast.success { background: var(--success); }
+@keyframes slideUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* TRADESHOW */
+.ts-form { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+.ts-step { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 20px; }
+.ts-step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--sky); color: white; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .sidebar { width: 60px; }
+  .sidebar-logo p, .nav-item span, .sidebar-team { display: none; }
+  .main { margin-left: 60px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .two-col { grid-template-columns: 1fr; }
+}
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>Big Skies</h1>
+    <p>Sales OS</p>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" onclick="navigate('dashboard')" id="nav-dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span>Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="navigate('agents')" id="nav-agents">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Agents & DMCs</span>
+    </div>
+    <div class="nav-item" onclick="navigate('leads')" id="nav-leads">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <span>Prospects</span>
+    </div>
+    <div class="nav-section">Tools</div>
+    <div class="nav-item" onclick="navigate('tradeshow')" id="nav-tradeshow">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Trade Show</span>
+    </div>
+    <div class="nav-item" onclick="navigate('compose')" id="nav-compose">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      <span>Email Composer</span>
+    </div>
+  </nav>
+  <div class="sidebar-team">
+    <div class="team-label">Sales Team</div>
+    <div class="team-member"><div class="avatar">JM</div><span>James</span></div>
+    <div class="team-member"><div class="avatar">DM</div><span>David</span></div>
+    <div class="team-member"><div class="avatar">JT</div><span>Julie</span></div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard">
+    <div class="topbar">
+      <h2>Dashboard</h2>
+      <div class="topbar-actions">
+        <span style="font-size:12px;color:var(--muted);" id="dash-date"></span>
+      </div>
+    </div>
+    <div class="content">
+      <div class="stats-grid" id="dash-stats">
+        <div class="stat-card"><div class="stat-label">Total Agents & DMCs</div><div class="stat-value" id="s-agents">—</div><div class="stat-sub">across all markets</div></div>
+        <div class="stat-card"><div class="stat-label">Active Relationships</div><div class="stat-value" id="s-active">—</div><div class="stat-sub">status: active</div></div>
+        <div class="stat-card"><div class="stat-label">Open Prospects</div><div class="stat-value" id="s-leads">—</div><div class="stat-sub">not yet converted</div></div>
+        <div class="stat-card"><div class="stat-label">Interactions This Month</div><div class="stat-value" id="s-interactions">—</div><div class="stat-sub">emails, calls, meetings</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <h3 style="font-family:'DM Serif Display',serif;font-size:17px;color:var(--sky)">Quick Actions</h3>
+          </div>
+          <div class="quick-actions">
+            <div class="qa-card" onclick="openAddAgent()"><div class="qa-icon">🤝</div><div class="qa-label">Add Agent</div></div>
+            <div class="qa-card" onclick="navigate('tradeshow')"><div class="qa-icon">🎙️</div><div class="qa-label">Log Meeting</div></div>
+            <div class="qa-card" onclick="navigate('compose')"><div class="qa-icon">✍️</div><div class="qa-label">Draft Email</div></div>
+            <div class="qa-card" onclick="openAddLead()"><div class="qa-icon">🔍</div><div class="qa-label">Add Prospect</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <h3 style="font-family:'DM Serif Display',serif;font-size:17px;color:var(--sky)">Recent Activity</h3>
+          </div>
+          <div id="dash-activity"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+        </div>
+      </div>
+      <div style="margin-top:18px">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <h3 style="font-family:'DM Serif Display',serif;font-size:17px;color:var(--sky)">Team Pipeline</h3>
+          </div>
+          <div id="dash-pipeline"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AGENTS -->
+  <div id="page-agents" class="hidden">
+    <div class="topbar">
+      <h2>Agents & DMCs</h2>
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" onclick="exportAgents()">⬇ Export Excel</button>
+        <button class="btn btn-primary btn-sm" onclick="openAddAgent()">+ Add Agent</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="filters">
+        <div class="search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input class="search-input" placeholder="Search agents, companies, countries..." oninput="filterAgents()" id="agent-search">
+        </div>
+        <select class="filter-select" onchange="filterAgents()" id="filter-type">
+          <option value="">All types</option>
+          <option>Agent</option><option>DMC</option><option>Operator</option>
+        </select>
+        <select class="filter-select" onchange="filterAgents()" id="filter-status">
+          <option value="">All status</option>
+          <option>Active</option><option>Warm</option><option>Cold</option><option>Prospect</option>
+        </select>
+        <select class="filter-select" onchange="filterAgents()" id="filter-assigned">
+          <option value="">All team</option>
+          <option>James McCulloch</option><option>David Middleton</option><option>Julie Tucker</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name / Company</th>
+              <th>Type</th>
+              <th>Country</th>
+              <th>Commission</th>
+              <th>Assigned To</th>
+              <th>Status</th>
+              <th>Last Contact</th>
+            </tr>
+          </thead>
+          <tbody id="agents-tbody">
+            <tr><td colspan="7"><div class="loading"><div class="spinner"></div>Loading agents...</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADS -->
+  <div id="page-leads" class="hidden">
+    <div class="topbar">
+      <h2>Prospects</h2>
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" onclick="exportLeads()">⬇ Export Excel</button>
+        <button class="btn btn-primary btn-sm" onclick="openAddLead()">+ Add Manually</button>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- AI RESEARCH TOOL -->
+      <div style="background:linear-gradient(135deg,#e8f4f8,#f5edd8);border:1px solid var(--sand);border-radius:var(--radius);padding:22px;margin-bottom:22px">
+        <div style="display:flex;align-items:flex-start;gap:16px">
+          <div style="font-size:28px;line-height:1">🔍</div>
+          <div style="flex:1">
+            <h3 style="font-family:'DM Serif Display',serif;font-size:18px;color:var(--sky);margin-bottom:4px">AI Operator Research</h3>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6">Paste any operator or DMC website URL. The AI reads their site, scores their fit for Big Skies against our positioning, explains why they are or aren't right, and drafts a personalised cold approach.</p>
+            <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
+              <div style="flex:1;min-width:260px">
+                <input id="research-url" placeholder="https://www.theirwebsite.com" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:inherit">
+              </div>
+              <div style="min-width:160px">
+                <input id="research-company" placeholder="Company name (optional)" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:inherit">
+              </div>
+              <select id="research-assigned" style="padding:9px 12px;border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:inherit;background:white;color:var(--ink)">
+                <option value="">Assign to...</option>
+                <option>James McCulloch</option><option>David Middleton</option><option>Julie Tucker</option>
+              </select>
+              <button class="btn btn-gold" onclick="runAIResearch()" id="research-btn" style="white-space:nowrap">✨ Research this operator</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESULT CARD -->
+        <div id="research-result" class="hidden" style="margin-top:18px;background:white;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+          <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div style="font-weight:600;font-size:15px" id="res-name">—</div>
+              <div style="font-size:12px;color:var(--muted)" id="res-url-display">—</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div id="res-score-badge" style="padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600"></div>
+            </div>
+          </div>
+          <div style="padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div>
+              <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px">Fit Assessment</div>
+              <div id="res-assessment" style="font-size:13px;line-height:1.7;color:var(--ink)"></div>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px">Itinerary signals found</div>
+              <div id="res-signals" style="font-size:13px;line-height:1.7;color:var(--ink)"></div>
+              <div style="margin-top:12px">
+                <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px">Red flags</div>
+                <div id="res-flags" style="font-size:13px;line-height:1.7;color:var(--ink)"></div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:0 20px 16px">
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:8px">Suggested cold approach</div>
+            <div id="res-email" style="background:var(--dust);border:1px solid var(--border);border-radius:7px;padding:14px;font-size:13px;line-height:1.8;white-space:pre-wrap;color:var(--ink)" contenteditable="true"></div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn btn-primary btn-sm" onclick="saveResearchedProspect()">💾 Save as prospect</button>
+              <button class="btn btn-outline btn-sm" onclick="copyEmailById('res-email')">📋 Copy email</button>
+              <button class="btn btn-outline btn-sm" onclick="document.getElementById('research-result').classList.add('hidden')">✕ Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SAVED PROSPECTS TABLE -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <h3 style="font-family:'DM Serif Display',serif;font-size:17px;color:var(--sky)">Saved Prospects</h3>
+        <div style="display:flex;gap:8px">
+          <div class="search-wrap" style="min-width:0;width:200px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input class="search-input" placeholder="Search..." oninput="filterLeads()" id="lead-search">
+          </div>
+          <select class="filter-select" onchange="filterLeads()" id="filter-lead-status">
+            <option value="">All status</option>
+            <option>New</option><option>Contacted</option><option>Converted</option><option>Dismissed</option>
+          </select>
+          <select class="filter-select" onchange="filterLeads()" id="filter-lead-source">
+            <option value="">All sources</option>
+            <option>AI Research</option><option>LinkedIn</option><option>Trade Show</option><option>Manual</option><option>Referral</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name / Company</th>
+              <th>Fit Score</th>
+              <th>Source</th>
+              <th>Assigned To</th>
+              <th>Status</th>
+              <th>Added</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="leads-tbody">
+            <tr><td colspan="7"><div class="loading"><div class="spinner"></div>Loading prospects...</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRADE SHOW -->
+  <div id="page-tradeshow" class="hidden">
+    <div class="topbar">
+      <h2>Trade Show — Post-Meeting Tool</h2>
+    </div>
+    <div class="content">
+      <div style="max-width:680px">
+        <div class="ai-box">
+          <h3>🎙️ Just had a meeting? Log it here.</h3>
+          <p>Describe your meeting in plain language — who you met, what you discussed, any personal details, follow-up dates. We'll extract the key info and draft a personalised email automatically.</p>
+        </div>
+        <div class="ts-form">
+          <div class="ts-step">
+            <div class="ts-step-num">1</div>
+            <div style="flex:1">
+              <label>Who did you meet with?</label>
+              <div class="form-row">
+                <input id="ts-name" placeholder="Their first name (e.g. James)">
+                <input id="ts-company" placeholder="Their company">
+              </div>
+            </div>
+          </div>
+          <div class="ts-step">
+            <div class="ts-step-num">2</div>
+            <div style="flex:1">
+              <label>Which show & your salesperson?</label>
+              <div class="form-row">
+                <select id="ts-show">
+                  <option value="">Select trade show...</option>
+                  <option>ITB Berlin</option><option>Indaba South Africa</option>
+                  <option>WTM South Africa</option><option>We Are Africa</option>
+                  <option>WTM London</option><option>ILTM Cannes</option><option>Other</option>
+                </select>
+                <select id="ts-salesperson">
+                  <option value="">Assigned to...</option>
+                  <option>James McCulloch</option><option>David Middleton</option><option>Julie Tucker</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="ts-step">
+            <div class="ts-step-num">3</div>
+            <div style="flex:1">
+              <label>Describe the meeting — be natural, include any personal details</label>
+              <textarea id="ts-notes" rows="5" placeholder="e.g. Had a great chat with James, he seems positive about our product. He's the main decision maker and likes coffee — we joked about it. He wants Wetu access and high res pics and mentioned visiting in July 2027. His agency focuses on boutique arty places which aligns perfectly with Big Skies..."></textarea>
+            </div>
+          </div>
+          <div class="ts-step">
+            <div class="ts-step-num">4</div>
+            <div style="flex:1">
+              <label>Your name (for the sign-off)</label>
+              <select id="ts-from">
+                <option value="">Select your name...</option>
+                <option>James McCulloch</option><option>David Middleton</option><option>Julie Tucker</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-gold" onclick="generateTradeShowEmail()" id="ts-btn" style="width:100%;justify-content:center;padding:12px;">
+            ✨ Generate personalised email draft
+          </button>
+          <div id="ts-result" class="hidden" style="margin-top:20px">
+            <label>Generated email draft</label>
+            <div class="ai-result" id="ts-email-content" contenteditable="true"></div>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button class="btn btn-primary" onclick="saveTradeShowInteraction()">💾 Save to interactions log</button>
+              <button class="btn btn-outline" onclick="copyEmail()">📋 Copy email</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMAIL COMPOSER -->
+  <div id="page-compose" class="hidden">
+    <div class="topbar">
+      <h2>Email Composer</h2>
+    </div>
+    <div class="content">
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start">
+
+        <!-- LEFT: EMAIL FORM -->
+        <div>
+          <div class="tabs">
+            <div class="tab active" onclick="switchComposeTab('cold', this)">Cold Reach-out</div>
+            <div class="tab" onclick="switchComposeTab('followup', this)">Warm Follow-up</div>
+            <div class="tab" onclick="switchComposeTab('custom', this)">Custom</div>
+          </div>
+
+          <!-- Cold outreach -->
+          <div id="compose-cold">
+            <div class="ai-box">
+              <h3>✍️ Cold Reach-out</h3>
+              <p>Personalised outreach based on what you know about this agent or operator. Reads human, not AI.</p>
+            </div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="form-group"><label>Their first name</label><input id="cold-name" placeholder="e.g. Tessa"></div>
+              <div class="form-row">
+                <div class="form-group"><label>Their company</label><input id="cold-company" placeholder="e.g. Savanna Travel Co"></div>
+                <div class="form-group"><label>Their country / market</label><input id="cold-country" placeholder="e.g. UK, Germany, USA"></div>
+              </div>
+              <div class="form-group"><label>What do you know about them?</label><textarea id="cold-about" rows="3" placeholder="e.g. They focus on boutique arty properties, small group travel, found them on LinkedIn..."></textarea></div>
+              <div class="form-group"><label>Why is Big Skies a fit?</label><textarea id="cold-fit" rows="2" placeholder="e.g. They run KZN circuits missing the northern coast, turtle season would suit their clients..."></textarea></div>
+              <div class="form-row">
+                <div class="form-group"><label>From</label>
+                  <select id="cold-from">
+                    <option value="">Select...</option>
+                    <option>James McCulloch</option><option>David Middleton</option><option>Julie Tucker</option>
+                  </select>
+                </div>
+                <div class="form-group"><label>Tone</label>
+                  <select id="cold-tone">
+                    <option>Warm and personal</option><option>Professional</option><option>Casual and friendly</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-gold" onclick="generateColdEmail()" style="width:100%;justify-content:center;padding:11px">✨ Generate cold reach-out</button>
+            </div>
+            <div id="cold-result" class="hidden">
+              <label>Generated email</label>
+              <div class="ai-result" id="cold-email-content" contenteditable="true"></div>
+              <div id="cold-pack-preview" class="hidden" style="margin-top:10px;background:var(--sky-light);border:1px solid var(--border);border-radius:7px;padding:12px;font-size:12px;line-height:1.9;color:var(--sky)"></div>
+              <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+                <button class="btn btn-outline" onclick="copyFullEmail('cold-email-content','cold-pack-preview')">📋 Copy with links</button>
+                <button class="btn btn-primary" onclick="saveAsLead()">💾 Save as prospect</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Follow-up -->
+          <div id="compose-followup" class="hidden">
+            <div class="ai-box">
+              <h3>🤝 Warm Follow-up</h3>
+              <p>Keep existing relationships warm with a natural, thoughtful check-in.</p>
+            </div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="form-group"><label>Agent / DMC</label>
+                <select id="fu-agent" onchange="prefillFollowup()">
+                  <option value="">Select from your agents...</option>
+                </select>
+              </div>
+              <div class="form-group"><label>What do you want to mention / offer?</label><textarea id="fu-context" rows="3" placeholder="e.g. New availability in July, updated Wetu link, turtle season coming up..."></textarea></div>
+              <div class="form-group"><label>From</label>
+                <select id="fu-from">
+                  <option value="">Select...</option>
+                  <option>James McCulloch</option><option>David Middleton</option><option>Julie Tucker</option>
+                </select>
+              </div>
+              <button class="btn btn-gold" onclick="generateFollowupEmail()" style="width:100%;justify-content:center;padding:11px">✨ Generate follow-up</button>
+            </div>
+            <div id="fu-result" class="hidden">
+              <label>Generated email</label>
+              <div class="ai-result" id="fu-email-content" contenteditable="true"></div>
+              <div id="fu-pack-preview" class="hidden" style="margin-top:10px;background:var(--sky-light);border:1px solid var(--border);border-radius:7px;padding:12px;font-size:12px;line-height:1.9;color:var(--sky)"></div>
+              <div style="display:flex;gap:8px;margin-top:12px">
+                <button class="btn btn-outline" onclick="copyFullEmail('fu-email-content','fu-pack-preview')">📋 Copy with links</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom -->
+          <div id="compose-custom" class="hidden">
+            <div class="ai-box">
+              <h3>📝 Custom Email</h3>
+              <p>Tell us what you need and we'll draft it.</p>
+            </div>
+            <div class="card" style="margin-bottom:16px">
+              <div class="form-group"><label>Recipient name & company</label><input id="custom-to" placeholder="e.g. Sarah at Wilderness Safaris"></div>
+              <div class="form-group"><label>What's this email about?</label><textarea id="custom-brief" rows="4" placeholder="Describe what you want to say, tone, key points..."></textarea></div>
+              <div class="form-group"><label>From</label>
+                <select id="custom-from">
+                  <option value="">Select...</option>
+                  <option>James McCulloch</option><option>David Middleton</option><option>Julie Tucker</option>
+                </select>
+              </div>
+              <button class="btn btn-gold" onclick="generateCustomEmail()" style="width:100%;justify-content:center;padding:11px">✨ Generate email</button>
+            </div>
+            <div id="custom-result" class="hidden">
+              <label>Generated email</label>
+              <div class="ai-result" id="custom-email-content" contenteditable="true"></div>
+              <div id="custom-pack-preview" class="hidden" style="margin-top:10px;background:var(--sky-light);border:1px solid var(--border);border-radius:7px;padding:12px;font-size:12px;line-height:1.9;color:var(--sky)"></div>
+              <div style="display:flex;gap:8px;margin-top:12px">
+                <button class="btn btn-outline" onclick="copyFullEmail('custom-email-content','custom-pack-preview')">📋 Copy with links</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: SALES PACK BUILDER -->
+        <div style="position:sticky;top:80px">
+          <div class="card" style="border:1.5px solid var(--gold)">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+              <span style="font-size:18px">📦</span>
+              <div>
+                <div style="font-family:'DM Serif Display',serif;font-size:16px;color:var(--sky)">Sales Pack</div>
+                <div style="font-size:11px;color:var(--muted)">Appended to every email</div>
+              </div>
+            </div>
+
+            <!-- WETU LINKS -->
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:8px">Wetu Profiles</div>
+            <label style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:var(--ink)">
+              <input type="checkbox" id="pack-gugs" onchange="updatePackPreview()" style="width:auto;accent-color:var(--sky)">
+              <span>Big Skies Gugs</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:var(--ink)">
+              <input type="checkbox" id="pack-ubunye" onchange="updatePackPreview()" style="width:auto;accent-color:var(--sky)">
+              <span>Big Skies Ubunye</span>
+            </label>
+
+            <!-- RATE SHEETS -->
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:12px 0 8px">Rate Sheets</div>
+            <label style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:var(--ink)">
+              <input type="checkbox" id="pack-rate-gugs" onchange="updatePackPreview()" style="width:auto;accent-color:var(--sky)">
+              <span>Gugs Rate Sheet 2025/26</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:var(--ink)">
+              <input type="checkbox" id="pack-rate-ubunye" onchange="updatePackPreview()" style="width:auto;accent-color:var(--sky)">
+              <span>Ubunye Rate Sheet 2025/26</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:var(--ink)">
+              <input type="checkbox" id="pack-rate-turtle" onchange="updatePackPreview()" style="width:auto;accent-color:var(--sky)">
+              <span>Turtle Season Rates 2025/26</span>
+            </label>
+
+            <!-- OTHER LINKS -->
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:12px 0 8px">Other</div>
+            <label style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:var(--ink)">
+              <input type="checkbox" id="pack-website" onchange="updatePackPreview()" style="width:auto;accent-color:var(--sky)">
+              <span>Website — bigskies.travel</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:var(--ink)">
+              <input type="checkbox" id="pack-mailer" onchange="updatePackPreview()" style="width:auto;accent-color:var(--sky)">
+              <span>Newsletter signup</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;padding:7px 0;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:var(--ink)">
+              <input type="checkbox" id="pack-booking" onchange="updatePackPreview()" style="width:auto;accent-color:var(--sky)">
+              <span>Nightsbridge booking link</span>
+            </label>
+
+            <!-- QUICK PRESETS -->
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:14px 0 8px">Quick presets</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <button class="btn btn-outline btn-sm" onclick="applyPreset('cold')" style="font-size:11px;justify-content:center">Cold intro</button>
+              <button class="btn btn-outline btn-sm" onclick="applyPreset('full')" style="font-size:11px;justify-content:center">Full pack</button>
+              <button class="btn btn-outline btn-sm" onclick="applyPreset('turtle')" style="font-size:11px;justify-content:center">Turtle season</button>
+              <button class="btn btn-outline btn-sm" onclick="applyPreset('none')" style="font-size:11px;justify-content:center">Clear all</button>
+            </div>
+
+            <!-- LIVE PREVIEW -->
+            <div id="pack-live-preview" class="hidden" style="margin-top:14px;padding:10px;background:var(--dust);border-radius:6px;font-size:11px;line-height:1.8;color:var(--muted)">
+              <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;color:var(--sky)">Preview — appended to email</div>
+              <div id="pack-preview-text"></div>
+            </div>
+          </div>
+
+          <!-- MANAGE LINKS -->
+          <div style="margin-top:10px">
+            <button class="btn btn-outline btn-sm" onclick="toggleManageLinks()" style="width:100%;justify-content:center;font-size:12px">⚙️ Manage links & URLs</button>
+            <div id="manage-links" class="hidden" style="margin-top:10px">
+              <div class="card card-sm">
+                <div style="font-size:12px;font-weight:500;color:var(--sky);margin-bottom:10px">Update your links</div>
+                ${[
+                  ['link-gugs-wetu','Gugs Wetu URL','https://wetu.com/iBrochure/en/Home/215676/big_skies_gugs'],
+                  ['link-ubunye-wetu','Ubunye Wetu URL','https://wetu.com/... (update me)'],
+                  ['link-rate-gugs','Gugs Rate Sheet URL','https://drive.google.com/... (update me)'],
+                  ['link-rate-ubunye','Ubunye Rate Sheet URL','https://drive.google.com/... (update me)'],
+                  ['link-rate-turtle','Turtle Rates URL','https://drive.google.com/... (update me)'],
+                  ['link-website','Website','https://bigskies.travel'],
+                  ['link-mailer','Newsletter signup URL','https://... (update me)'],
+                  ['link-booking','Nightsbridge booking','https://book.nightsbridge.com/30298']
+                ].map(([id,lbl,ph]) => `<div class="form-group" style="margin-bottom:8px"><label style="font-size:10px">${lbl}</label><input id="${id}" placeholder="${ph}" value="${ph.startsWith('https://wetu')||ph.startsWith('https://bigskies')||ph.startsWith('https://book') ? ph : ''}" style="font-size:11px;padding:6px 8px" oninput="saveLinks()"></div>`).join('')}
+                <div style="font-size:10px;color:var(--muted)">Links auto-save as you type</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<!-- AGENT DETAIL MODAL -->
+<div class="modal-overlay hidden" id="agent-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="agent-modal-title">Agent Profile</h3>
+      <button class="close-btn" onclick="closeModal('agent-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="agent-modal-body"></div>
+  </div>
+</div>
+
+<!-- ADD AGENT MODAL -->
+<div class="modal-overlay hidden" id="add-agent-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Agent / DMC</h3>
+      <button class="close-btn" onclick="closeModal('add-agent-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Full Name *</label><input id="aa-name" placeholder="e.g. Sarah Thompson"></div>
+        <div class="form-group"><label>Company</label><input id="aa-company" placeholder="e.g. African Trails Ltd"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Type</label>
+          <select id="aa-type"><option>Agent</option><option>DMC</option><option>Operator</option></select>
+        </div>
+        <div class="form-group"><label>Status</label>
+          <select id="aa-status"><option>Active</option><option>Warm</option><option>Cold</option><option>Prospect</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Email</label><input id="aa-email" type="email" placeholder="sarah@company.com"></div>
+        <div class="form-group"><label>Phone</label><input id="aa-phone" placeholder="+44 7700 000000"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Country / Market</label><input id="aa-country" placeholder="e.g. United Kingdom"></div>
+        <div class="form-group"><label>Commission Rate (%)</label><input id="aa-commission" type="number" value="10" min="0" max="100"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Assigned To</label>
+          <select id="aa-assigned">
+            <option value="">Unassigned</option>
+            <option>James McCulloch</option><option>David Middleton</option><option>Julie Tucker</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Last Contacted</label><input id="aa-last" type="date"></div>
+      </div>
+      <div class="form-group"><label>LinkedIn URL</label><input id="aa-linkedin" placeholder="https://linkedin.com/in/..."></div>
+      <div class="form-group"><label>Website</label><input id="aa-website" placeholder="https://..."></div>
+      <div class="form-group"><label>Wetu Link</label><input id="aa-wetu" placeholder="https://wetu.com/..."></div>
+      <div class="form-group"><label>Notes</label><textarea id="aa-notes" rows="3" placeholder="Any notes about this agent, their preferences, past discussions..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('add-agent-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAgent()">Save Agent</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD LEAD MODAL -->
+<div class="modal-overlay hidden" id="add-lead-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Prospect</h3>
+      <button class="close-btn" onclick="closeModal('add-lead-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Name *</label><input id="al-name" placeholder="e.g. Tessa Williams"></div>
+        <div class="form-group"><label>Company</label><input id="al-company" placeholder="e.g. Luxury Travel Co"></div>
+      </div>
+      <div class="form-group"><label>Email</label><input id="al-email" type="email"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Source</label>
+          <select id="al-source"><option>LinkedIn</option><option>Trade Show</option><option>Manual</option><option>Referral</option></select>
+        </div>
+        <div class="form-group"><label>Trade Show (if applicable)</label>
+          <select id="al-show">
+            <option value="">N/A</option>
+            <option>ITB Berlin</option><option>Indaba South Africa</option>
+            <option>WTM South Africa</option><option>We Are Africa</option>
+            <option>WTM London</option><option>ILTM Cannes</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Assigned To</label>
+        <select id="al-assigned">
+          <option value="">Unassigned</option>
+          <option>James McCulloch</option><option>David Middleton</option><option>Julie Tucker</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Notes / Why they're a good fit</label><textarea id="al-notes" rows="3"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('add-lead-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveLead()">Save Prospect</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOG INTERACTION MODAL -->
+<div class="modal-overlay hidden" id="log-interaction-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Log Interaction</h3>
+      <button class="close-btn" onclick="closeModal('log-interaction-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Agent</label><div id="li-agent-name" style="font-weight:500;font-size:14px;padding:4px 0"></div></div>
+      <div class="form-row">
+        <div class="form-group"><label>Type</label>
+          <select id="li-type"><option>Email</option><option>Call</option><option>Meeting</option><option>Trade Show</option><option>Note</option></select>
+        </div>
+        <div class="form-group"><label>By</label>
+          <select id="li-person">
+            <option>James McCulloch</option><option>David Middleton</option><option>Julie Tucker</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Subject / Summary</label><input id="li-subject" placeholder="e.g. Sent rate sheet for 2026 season"></div>
+      <div class="form-group"><label>Notes / Email body</label><textarea id="li-body" rows="4"></textarea></div>
+      <div class="form-group"><label>Follow-up date</label><input id="li-followup" type="date"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('log-interaction-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveInteraction()">Save Interaction</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+const SUPABASE_URL = 'https://dbyqbifwbvdboozsqoqx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_EOEqoAYx9k_nJWNQ6QyumQ_1qQKES2V';
+const CLAUDE_API  = 'https://api.anthropic.com/v1/messages';
+const TEAM = ['James McCulloch', 'David Middleton', 'Julie Tucker'];
+
+// Supabase REST helpers - bypasses SDK DataCloneError
+const SB_H = {'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Prefer':'return=representation'};
+async function sbSelect(table, params=''){const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}?${params}`,{headers:SB_H});return r.ok?r.json():[];}
+async function sbInsert(table,row){const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}`,{method:'POST',headers:SB_H,body:JSON.stringify(row)});if(!r.ok){const e=await r.json();throw new Error(e.message||'Insert failed');}return r.json();}
+async function sbUpdate(table,row,filter){const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}?${filter}`,{method:'PATCH',headers:SB_H,body:JSON.stringify(row)});if(!r.ok){const e=await r.json();throw new Error(e.message||'Update failed');}return r.json();}
+async function sbDelete(table,filter){const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}?${filter}`,{method:'DELETE',headers:SB_H});if(!r.ok){const e=await r.json();throw new Error(e.message||'Delete failed');}return true;}
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let allAgents = [], allLeads = [], allInteractions = [];
+let currentAgentId = null;
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────────
+function navigate(page) {
+  ['dashboard','agents','leads','tradeshow','compose'].forEach(p => {
+    document.getElementById('page-'+p).classList.toggle('hidden', p !== page);
+    document.getElementById('nav-'+p).classList.toggle('active', p === page);
+  });
+  if (page === 'dashboard') loadDashboard();
+  if (page === 'agents') loadAgents();
+  if (page === 'leads') loadLeads();
+  if (page === 'compose') populateFollowupSelect();
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+document.getElementById('dash-date').textContent = new Date().toLocaleDateString('en-ZA', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+
+async function loadDashboard() {
+  const [agRes, ldRes, intRes] = await Promise.all([
+    sbSelect('agents','select=*'),
+    sbSelect('leads','select=*'),
+    sbSelect('interactions','select=*&order=created_at.desc&limit=50')
+  ]);
+  allAgents = agRes || [];
+  allLeads = ldRes || [];
+  allInteractions = intRes || [];
+
+  document.getElementById('s-agents').textContent = allAgents.length;
+  document.getElementById('s-active').textContent = allAgents.filter(a => a.status === 'Active').length;
+  document.getElementById('s-leads').textContent = allLeads.filter(l => l.status === 'New' || l.status === 'Contacted').length;
+  const now = new Date(), start = new Date(now.getFullYear(), now.getMonth(), 1);
+  document.getElementById('s-interactions').textContent = allInteractions.filter(i => new Date(i.created_at) >= start).length;
+
+  // Recent activity
+  const actEl = document.getElementById('dash-activity');
+  if (!allInteractions.length) { actEl.innerHTML = '<div class="empty"><div class="empty-icon">📋</div><p>No interactions yet</p></div>'; }
+  else {
+    actEl.innerHTML = allInteractions.slice(0,6).map(i => {
+      const agent = allAgents.find(a => a.id === i.agent_id);
+      return `<div class="activity-item">
+        <div class="activity-dot"></div>
+        <div>
+          <div class="activity-text"><strong>${i.type}</strong>${agent ? ' — ' + agent.name : ''}: ${i.subject || ''}</div>
+          <div class="activity-time">${i.assigned_to || ''} · ${timeAgo(i.created_at)}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Pipeline by person
+  const pipe = document.getElementById('dash-pipeline');
+  pipe.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+    ${TEAM.map(t => {
+      const myAgents = allAgents.filter(a => a.assigned_to === t);
+      const myLeads = allLeads.filter(l => l.assigned_to === t);
+      const initials = t.split(' ').map(x=>x[0]).join('');
+      return `<div style="text-align:center;padding:12px;border:1px solid var(--border);border-radius:8px">
+        <div class="avatar av-lg" style="margin:0 auto 8px">${initials}</div>
+        <div style="font-weight:500;font-size:13px">${t.split(' ')[0]}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px">${myAgents.length} agents · ${myLeads.length} prospects</div>
+        <div style="font-size:11px;color:var(--sage);margin-top:4px">${myAgents.filter(a=>a.status==='Active').length} active</div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+// ─── AGENTS ───────────────────────────────────────────────────────────────────
+async function loadAgents() {
+  allAgents = await sbSelect('agents','select=*&order=name.asc') || [];
+  renderAgents(allAgents);
+}
+
+function renderAgents(agents) {
+  const tbody = document.getElementById('agents-tbody');
+  if (!agents.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="empty-icon">🤝</div><h3>No agents yet</h3><p>Add your first agent or DMC to get started</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = agents.map(a => `
+    <tr onclick="openAgentDetail('${a.id}')">
+      <td><div style="font-weight:500">${a.name}</div><div style="font-size:11px;color:var(--muted)">${a.company || ''}</div></td>
+      <td><span class="badge badge-${(a.type||'agent').toLowerCase()}">${a.type || 'Agent'}</span></td>
+      <td>${a.country || '—'}</td>
+      <td>${a.commission_rate || 10}%</td>
+      <td>${a.assigned_to ? `<div style="display:flex;align-items:center;gap:6px"><div class="avatar" style="width:20px;height:20px;font-size:8px">${a.assigned_to.split(' ').map(x=>x[0]).join('')}</div><span style="font-size:12px">${a.assigned_to.split(' ')[0]}</span></div>` : '—'}</td>
+      <td><span class="badge badge-${(a.status||'active').toLowerCase()}">${a.status || 'Active'}</span></td>
+      <td style="font-size:12px;color:var(--muted)">${a.last_contacted ? new Date(a.last_contacted).toLocaleDateString('en-ZA') : '—'}</td>
+    </tr>`).join('');
+}
+
+function filterAgents() {
+  const q = document.getElementById('agent-search').value.toLowerCase();
+  const type = document.getElementById('filter-type').value;
+  const status = document.getElementById('filter-status').value;
+  const assigned = document.getElementById('filter-assigned').value;
+  renderAgents(allAgents.filter(a =>
+    (!q || (a.name+a.company+a.country+a.email).toLowerCase().includes(q)) &&
+    (!type || a.type === type) &&
+    (!status || a.status === status) &&
+    (!assigned || a.assigned_to === assigned)
+  ));
+}
+
+async function openAgentDetail(id) {
+  currentAgentId = id;
+  const agent = allAgents.find(a => a.id === id);
+  if (!agent) return;
+  document.getElementById('agent-modal-title').textContent = agent.name;
+
+  const interactions = await sbSelect('interactions',`select=*&agent_id=eq.${id}&order=created_at.desc`);
+
+  document.getElementById('agent-modal-body').innerHTML = `
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+      <div class="avatar av-lg">${agent.name.split(' ').map(x=>x[0]).join('').slice(0,2)}</div>
+      <div>
+        <div style="font-weight:600;font-size:16px">${agent.name}</div>
+        <div style="font-size:13px;color:var(--muted)">${agent.company || ''} ${agent.country ? '· '+agent.country : ''}</div>
+      </div>
+      <span class="badge badge-${(agent.status||'active').toLowerCase()}" style="margin-left:auto">${agent.status}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px">
+      <div class="card card-sm"><div class="stat-label">Type</div><div style="font-weight:500">${agent.type || 'Agent'}</div></div>
+      <div class="card card-sm"><div class="stat-label">Commission</div><div style="font-weight:500">${agent.commission_rate || 10}%</div></div>
+      <div class="card card-sm"><div class="stat-label">Assigned To</div><div style="font-weight:500">${agent.assigned_to || 'Unassigned'}</div></div>
+      <div class="card card-sm"><div class="stat-label">Last Contacted</div><div style="font-weight:500">${agent.last_contacted ? new Date(agent.last_contacted).toLocaleDateString() : 'Never'}</div></div>
+    </div>
+    ${agent.email ? `<div style="margin-bottom:8px"><span style="font-size:12px;color:var(--muted)">Email: </span><a href="mailto:${agent.email}" style="color:var(--sky);font-size:13px">${agent.email}</a></div>` : ''}
+    ${agent.phone ? `<div style="margin-bottom:8px"><span style="font-size:12px;color:var(--muted)">Phone: </span><span style="font-size:13px">${agent.phone}</span></div>` : ''}
+    ${agent.linkedin_url ? `<div style="margin-bottom:8px"><a href="${agent.linkedin_url}" target="_blank" style="color:var(--sky);font-size:13px">LinkedIn ↗</a></div>` : ''}
+    ${agent.wetu_link ? `<div style="margin-bottom:8px"><a href="${agent.wetu_link}" target="_blank" style="color:var(--sky);font-size:13px">Wetu Portfolio ↗</a></div>` : ''}
+    ${agent.notes ? `<div class="card card-sm" style="margin-bottom:20px;margin-top:12px"><div class="stat-label">Notes</div><div style="font-size:13px;line-height:1.6;margin-top:4px">${agent.notes}</div></div>` : ''}
+    <div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 12px">
+      <h4 style="font-family:'DM Serif Display',serif;font-size:16px;color:var(--sky)">Interaction History</h4>
+      <button class="btn btn-sm btn-primary" onclick="openLogInteraction()">+ Log Interaction</button>
+    </div>
+    ${!interactions || !interactions.length ? '<div class="empty"><p>No interactions logged yet</p></div>' :
+      interactions.map(i => `
+        <div class="interaction">
+          <div class="interaction-meta">
+            <span class="int-type">${i.type}</span>
+            <span class="int-date">${new Date(i.created_at).toLocaleDateString('en-ZA')}</span>
+            ${i.assigned_to ? `<span class="int-person">${i.assigned_to.split(' ')[0]}</span>` : ''}
+            ${i.trade_show ? `<span class="badge badge-prospect" style="font-size:10px">${i.trade_show}</span>` : ''}
+          </div>
+          ${i.subject ? `<div class="interaction-subject">${i.subject}</div>` : ''}
+          ${i.body ? `<div class="interaction-body">${i.body}</div>` : ''}
+          ${i.draft_email ? `<div class="email-draft-box">${i.draft_email}</div>` : ''}
+          ${i.follow_up_date ? `<div style="font-size:11px;color:var(--gold);margin-top:6px">📅 Follow up: ${new Date(i.follow_up_date).toLocaleDateString()}</div>` : ''}
+        </div>`).join('')}
+    <div style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);display:flex;gap:8px">
+      <button class="btn btn-sm btn-outline" onclick="editAgent('${id}')">✏️ Edit</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteAgent('${id}')">Delete</button>
+    </div>`;
+
+  document.getElementById('agent-modal').classList.remove('hidden');
+}
+
+function openLogInteraction() {
+  const agent = allAgents.find(a => a.id === currentAgentId);
+  document.getElementById('li-agent-name').textContent = agent ? agent.name : '';
+  document.getElementById('log-interaction-modal').classList.remove('hidden');
+}
+
+async function saveInteraction() {
+  const agent_id = currentAgentId;
+  const type = document.getElementById('li-type').value;
+  const subject = document.getElementById('li-subject').value;
+  const body = document.getElementById('li-body').value;
+  const assigned_to = document.getElementById('li-person').value;
+  const follow_up_date = document.getElementById('li-followup').value || null;
+
+  try {
+    await sbInsert('interactions', { agent_id, type, subject, body, assigned_to, follow_up_date });
+    await sbUpdate('agents', { last_contacted: new Date().toISOString() }, 'id=eq.'+agent_id);
+  } catch(e) { toast('Error saving: '+e.message, 'error'); return; }
+  closeModal('log-interaction-modal');
+  // Clear fields
+  ['li-subject','li-li-body','li-followup'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  toast('Interaction logged', 'success');
+  openAgentDetail(agent_id);
+  loadAgents();
+}
+
+function openAddAgent() { document.getElementById('add-agent-modal').classList.remove('hidden'); }
+
+async function saveAgent() {
+  const name = document.getElementById('aa-name').value.trim();
+  if (!name) { toast('Name is required', 'error'); return; }
+  try {
+    await sbInsert('agents', {
+      name,
+      company: document.getElementById('aa-company').value,
+      type: document.getElementById('aa-type').value,
+      status: document.getElementById('aa-status').value,
+      email: document.getElementById('aa-email').value,
+      phone: document.getElementById('aa-phone').value,
+      country: document.getElementById('aa-country').value,
+      commission_rate: parseFloat(document.getElementById('aa-commission').value) || 10,
+      assigned_to: document.getElementById('aa-assigned').value || null,
+      last_contacted: document.getElementById('aa-last').value || null,
+      linkedin_url: document.getElementById('aa-linkedin').value,
+      website: document.getElementById('aa-website').value,
+      wetu_link: document.getElementById('aa-wetu').value,
+      notes: document.getElementById('aa-notes').value
+    });
+  } catch(e) { toast('Error: '+e.message, 'error'); return; }
+  closeModal('add-agent-modal');
+  toast('Agent saved!', 'success');
+  loadAgents();
+  loadDashboard();
+  ['aa-name','aa-company','aa-email','aa-phone','aa-country','aa-linkedin','aa-website','aa-wetu','aa-notes'].forEach(id => document.getElementById(id).value = '');
+}
+
+async function deleteAgent(id) {
+  if (!confirm('Delete this agent? This cannot be undone.')) return;
+  await sbDelete('agents', 'id=eq.'+id);
+  closeModal('agent-modal');
+  toast('Agent deleted', 'success');
+  loadAgents();
+}
+
+// ─── BIG SKIES KNOWLEDGE DOCUMENT ────────────────────────────────────────────
+const BIG_SKIES_KNOWLEDGE = `
+You are a senior sales analyst for Big Skies, a boutique lodge operation in Maputaland, KwaZulu-Natal, South Africa. Your job is to evaluate whether a travel operator or DMC is a good commercial fit for Big Skies.
+
+═══ WHO BIG SKIES IS ═══
+
+Big Skies operates three lodges within the UNESCO World Heritage-listed iSimangaliso Wetland Park on the northern KwaZulu-Natal coastline of South Africa (Maputaland):
+
+1. BIG SKIES GUGS — Family-focused camp. 8 rooms. The more accessible, community-rooted option.
+2. BIG SKIES UBUNYE — Bespoke and intimate. The premium option. Sole-use potential.
+3. BIG SKIES RESEARCH — Self-catered, sole-use. For researchers, specialist groups.
+
+RATES: R3,500–R5,500 per person per night (mid-boutique price point — not budget, not ultra-luxury).
+LOCATION: Maputaland coast, near Kosi Bay, iSimangaliso, northern KZN. NOT the Kruger Park. NOT the Western Cape.
+ETHOS: Community and nature-focused. "Tread lightly, travel deeply." Authentic, unhurried, locally rooted.
+LANGUAGES: English, Afrikaans, Zulu spoken at camp.
+
+═══ SIGNATURE EXPERIENCES ═══
+
+- TURTLE TRACKING: Exclusive permit with iSimangaliso/KZN Wildlife. One of only TWO operators permitted. Loggerhead and leatherback turtles. Nov 15 – Mar 15 only. Night experience. Led by Mbongeni Myeni, guiding since 1991 — one of the most experienced turtle guides in the world. This is a unique, world-class differentiator.
+- KOSI BAY LAKE TOUR: Full day, fully included. Boat trip, fish braai, picnic. 4.5–5.5 hours on the water.
+- BEACH DAYS: 15 min from camp. Shade, towels, coolerbox. Relaxed Indian Ocean coastal experience.
+- ROCKPOOL SNORKELLING: Lala Nek beach. Tide-dependent. Equipment included.
+- GUIDED WALKS around camp.
+- FOOD: "Taste" — camp cuisine is a feature, not an afterthought.
+
+═══ IDEAL GUEST PROFILE ═══
+
+- Couples or small families (2–8 pax ideally)
+- Nature-curious but not hardcore game-drive obsessives
+- Wants AUTHENTIC over POLISHED — real local culture, real guides, real food
+- Interested in unique wildlife experiences (turtles are world-class and rare)
+- Coastal + relaxation focus with meaningful activities built in
+- Mid-to-high spending power (R3,500–R5,500 pppn is comfortable for them)
+- Often: European (UK, German, Dutch, Scandinavian), or discerning South African travellers
+- Often doing a wider KZN / Southern Africa circuit — Big Skies is a 2–4 night stop
+
+═══ ITINERARIES BIG SKIES FITS INTO ═══
+
+STRONG FIT — include Big Skies when the itinerary features any of:
+- Kruger → Eswatini → KZN Coast (we are the coastal finish)
+- Hluhluwe-iMfolozi → iSimangaliso → Big Skies (natural northern KZN progression)
+- St Lucia → replace some nights with Big Skies OR split 2 nights St Lucia / 2 nights Big Skies
+- "Best of KZN" circuits — we fill the gap of: culture + turtles + coastal relaxation + Kosi Bay
+- Maputaland specialist itineraries
+- Tembe / Ndumo → coastal finish at Big Skies
+- Eswatini cultural tour → KZN coast → Big Skies
+- Drakensberg → Zululand → northern coast — Big Skies as the finale
+- Any tour wanting an authentic community-connected lodge on the Indian Ocean
+
+MODERATE FIT — consider Big Skies if:
+- East Africa focused but adding a South Africa add-on
+- Safari-heavy itinerary wanting a meaningful wind-down coastal stop
+- Turtle season (Nov–Mar) itineraries with wildlife-curious guests
+
+═══ ITINERARIES / OPERATORS THAT ARE WRONG ═══
+
+DO NOT recommend Big Skies for operators whose itineraries feature or suggest:
+- IMPORTANT EXCEPTION — HOT LEADS: If an operator already features Thonga Beach Lodge, Kosi Forest Lodge, Thanda Private Game Reserve, Tembe Elephant Park, or Makakatana Bay Lodge — these are STRONG SIGNALS and should score HIGHER, not lower. These operators already understand and sell the northern KZN / Maputaland coastline. Their guests are exactly right for Big Skies. Big Skies offers a comparable or superior experience (especially for turtle tracking — our exclusive permit beats everyone) at a more accessible price point. We are not well known yet — these operators are the perfect people to introduce us to. Score any operator featuring these lodges at 8–10/10 automatically.
+- MASS MARKET HOTELS: Protea Hotels, City Lodge, Formula 1, Airlink Packages, Sun International — wrong guest entirely
+- BACKPACKER / BUDGET: Baz Bus itineraries, hostel circuits, under R1,500 pppn accommodation
+- LARGE GROUPS: Coach tours, MICE groups, 15+ pax group travel specialists
+- PURE GAME DRIVE FOCUS with no coastal/cultural element — guests who only want Big 5 game drives will find Big Skies too quiet
+- CAPE ONLY tours: Cape Town + Garden Route + Winelands only — no KZN element
+- FLY-IN LUXURY ONLY: Operators whose entire model is fly-in/fly-out private game reserves (Singita, &Beyond Phinda private, Londolozi tier) — wrong price and wrong style
+- CRUISE PASSENGERS or pure beach resort seekers who want a hotel pool and room service
+
+═══ IDEAL AGENT/DMC PROFILE ═══
+
+BEST FIT operators look like:
+- Boutique Africa specialists (UK, Germany, Netherlands, US, Scandinavia)
+- Southern Africa DMCs building KZN circuits who are MISSING the northern coast
+- Operators already featuring Maputaland or iSimangaliso — they understand our region
+- Operators doing Eswatini + Kruger who need an authentic coastal finale
+- Operators whose language is: "authentic", "off the beaten track", "community", "local", "real Africa", "wildlife", "cultural immersion"
+- Responsible / sustainable travel specialists
+- Small-group specialist operators (max 8–12 pax)
+
+RED FLAG operator language:
+- "luxury" used to mean ultra-high-end facilities (infinity pools, private butlers, helicopter transfers)
+- "value for money" or "affordable Africa"
+- "group departures" or "scheduled tours"
+- "5-star" as primary descriptor
+- Features only Singita, Phinda, Thonga, Kosi Forest — ultra-premium Zululand lodge circuit
+
+═══ SCORING GUIDE ═══
+
+Score 9–10/10: Already features Thonga Beach Lodge, Kosi Forest Lodge, Tembe, Makakatana, or Thanda — they know and sell this coastline, guests are right, Big Skies is a natural addition or alternative at better value. ALSO: Boutique Africa specialist with explicit KZN/Maputaland/iSimangaliso focus, authentic language, right price tier, small groups.
+Score 7–8/10: Does southern Africa boutique touring with KZN but hasn't discovered the northern coast yet — needs educating but strong potential
+Score 5–6/10: Mostly Kruger/Cape focused but does some KZN, worth a reach-out with a specific pitch about what they're missing
+Score 3–4/10: No KZN interest but right general profile — long shot, low priority
+Score 1–2/10: Mass market, large groups, wrong price tier, backpackers, pure Cape Town/Garden Route — do not pursue
+
+═══ BIG SKIES PITCH POINTS ═══
+
+1. Turtle tracking exclusivity — one of only two permitted operators in the world for this coastline. Genuinely unique.
+2. Kosi Bay access — the lake system is spectacular and underrated on itineraries
+3. iSimangaliso UNESCO World Heritage Site — world-class conservation context
+4. Community connection — Mbongeni and the team are real, the stories are real
+5. The GAP FILLER: Most KZN itineraries do Hluhluwe + St Lucia then stop. Big Skies fills the "what's further north?" gap beautifully.
+6. Price point sweet spot: not budget, not Thonga-level. Accessible boutique.
+`;
+
+// ─── LEADS ────────────────────────────────────────────────────────────────────
+let currentResearchData = null;
+
+async function loadLeads() {
+  const data = await sbSelect('leads','select=*&order=created_at.desc');
+  allLeads = data || [];
+  renderLeads(allLeads);
+}
+
+function renderLeads(leads) {
+  const tbody = document.getElementById('leads-tbody');
+  if (!leads.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="empty-icon">🔍</div><h3>No prospects saved yet</h3><p>Use the AI Research tool above to analyse an operator's website, or add manually</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = leads.map(l => {
+    const score = l.suggested_approach ? (l.notes || '').match(/SCORE:(\d+)/)?.[1] : null;
+    const scoreBadge = score ? `<span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:${parseInt(score)>=8?'#d4edda':parseInt(score)>=6?'#fde8d0':'#e8e8e8'};color:${parseInt(score)>=8?'#1a6b3a':parseInt(score)>=6?'#8b4513':'#555'}">${score}/10</span>` : '—';
+    return `<tr onclick="openLeadDetail('${l.id}')">
+      <td><div style="font-weight:500">${l.name}</div><div style="font-size:11px;color:var(--muted)">${l.company || ''}</div></td>
+      <td>${scoreBadge}</td>
+      <td><span class="badge" style="background:var(--sky-light);color:var(--sky)">${l.source || 'Manual'}</span></td>
+      <td>${l.assigned_to ? `<div style="display:flex;align-items:center;gap:6px"><div class="avatar" style="width:20px;height:20px;font-size:8px">${l.assigned_to.split(' ').map(x=>x[0]).join('')}</div><span style="font-size:12px">${l.assigned_to.split(' ')[0]}</span></div>` : '—'}</td>
+      <td><span class="badge badge-${(l.status||'new').toLowerCase()}">${l.status || 'New'}</span></td>
+      <td style="font-size:12px;color:var(--muted)">${timeAgo(l.created_at)}</td>
+      <td><button class="btn btn-sm btn-outline" onclick="event.stopPropagation();updateLeadStatus('${l.id}','Contacted')" style="font-size:10px">Mark contacted</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterLeads() {
+  const q = document.getElementById('lead-search').value.toLowerCase();
+  const status = document.getElementById('filter-lead-status').value;
+  const source = document.getElementById('filter-lead-source').value;
+  renderLeads(allLeads.filter(l =>
+    (!q || (l.name+l.company+l.notes).toLowerCase().includes(q)) &&
+    (!status || l.status === status) &&
+    (!source || l.source === source)
+  ));
+}
+
+async function updateLeadStatus(id, status) {
+  await sbUpdate('leads', { status }, 'id=eq.'+id);
+  toast('Status updated', 'success');
+  loadLeads();
+}
+
+async function openLeadDetail(id) {
+  const lead = allLeads.find(l => l.id === id);
+  if (!lead) return;
+  // Show a simple detail view inline — could expand to modal later
+  const score = (lead.notes || '').match(/SCORE:(\d+)/)?.[1];
+  alert(`${lead.name} — ${lead.company || ''}\n\nFit Score: ${score ? score+'/10' : 'Not scored'}\nStatus: ${lead.status}\nAssigned: ${lead.assigned_to || 'Unassigned'}\n\nNotes:\n${lead.notes || '—'}\n\nSuggested approach saved: ${lead.suggested_approach ? 'Yes' : 'No'}`);
+}
+
+function openAddLead() { document.getElementById('add-lead-modal').classList.remove('hidden'); }
+
+async function saveLead() {
+  const name = document.getElementById('al-name').value.trim();
+  if (!name) { toast('Name is required', 'error'); return; }
+  try {
+    await sbInsert('leads', {
+      name,
+      company: document.getElementById('al-company').value,
+      email: document.getElementById('al-email').value,
+      source: document.getElementById('al-source').value,
+      trade_show: document.getElementById('al-show').value || null,
+      assigned_to: document.getElementById('al-assigned').value || null,
+      notes: document.getElementById('al-notes').value,
+      status: 'New'
+    });
+  } catch(e) { toast('Error: '+e.message, 'error'); return; }
+  closeModal('add-lead-modal');
+  toast('Prospect saved!', 'success');
+  loadLeads();
+}
+
+// ─── AI RESEARCH ENGINE ───────────────────────────────────────────────────────
+async function runAIResearch() {
+  const url = document.getElementById('research-url').value.trim();
+  const company = document.getElementById('research-company').value.trim();
+  if (!url && !company) { toast('Please enter a website URL or company name', 'error'); return; }
+
+  const btn = document.getElementById('research-btn');
+  btn.textContent = '⏳ Researching...'; btn.disabled = true;
+  document.getElementById('research-result').classList.add('hidden');
+
+  try {
+    // Step 1: Use Claude with web search to research the operator
+    const researchPrompt = `${BIG_SKIES_KNOWLEDGE}
+
+═══ YOUR TASK ═══
+
+Research this travel operator and evaluate their fit for Big Skies:
+${url ? `Website: ${url}` : ''}
+${company ? `Company name: ${company}` : ''}
+
+Use your knowledge of the travel industry and what you can infer from the URL/company name. Evaluate them as a potential distribution partner for Big Skies.
+
+Respond ONLY with a JSON object in exactly this format (no markdown, no backticks, just raw JSON):
+{
+  "company_name": "their company name",
+  "score": 7,
+  "score_label": "Good fit",
+  "assessment": "2-3 sentences explaining the overall fit and WHY specifically for Big Skies. Be concrete.",
+  "signals": "Bullet points (use • character) of positive signals found — itinerary types, destinations featured, language used, guest profile. 3-5 points.",
+  "flags": "Bullet points (use • character) of any red flags or concerns. Use 'None identified' if genuinely clean.",
+  "email": "A personalised cold outreach email from Big Skies to this specific operator. 140-180 words. Start with Hi [FirstName or Team], reference something specific about their business that made us reach out to THEM. Explain the Big Skies fit naturally. Sign off as 'The Big Skies team'. Make it sound like a real person wrote it — warm, specific, not templated. No subject line."
+}`;
+
+    const response = await fetch(CLAUDE_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        messages: [{ role: 'user', content: researchPrompt }]
+      })
+    });
+
+    const data = await response.json();
+
+    // Extract text from response (may include tool use blocks)
+    let text = '';
+    if (data.content) {
+      for (const block of data.content) {
+        if (block.type === 'text') text += block.text;
+      }
+    }
+
+    // Parse JSON from response
+    let result;
+    try {
+      const jsonMatch = text.match(/\{[\s\S]*\}/);
+      result = JSON.parse(jsonMatch ? jsonMatch[0] : text);
+    } catch(e) {
+      // Fallback: construct from text
+      result = {
+        company_name: company || url,
+        score: 5,
+        score_label: 'Needs review',
+        assessment: text.slice(0, 300),
+        signals: '• See assessment above',
+        flags: '• Could not fully parse — review manually',
+        email: 'Could not generate email — try again.'
+      };
+    }
+
+    currentResearchData = { result, url, company };
+    displayResearchResult(result, url);
+
+  } catch(e) {
+    console.error(e);
+    toast('Research failed — check your connection', 'error');
+  }
+
+  btn.textContent = '✨ Research this operator'; btn.disabled = false;
+}
+
+function displayResearchResult(result, url) {
+  const score = parseInt(result.score) || 0;
+  const scoreColor = score >= 8 ? '#d4edda' : score >= 6 ? '#fde8d0' : score >= 4 ? '#fff3cd' : '#f8d7da';
+  const scoreText = score >= 8 ? '#1a6b3a' : score >= 6 ? '#8b4513' : score >= 4 ? '#856404' : '#721c24';
+
+  document.getElementById('res-name').textContent = result.company_name || 'Unknown operator';
+  document.getElementById('res-url-display').textContent = url || '';
+  document.getElementById('res-score-badge').textContent = `${result.score}/10 — ${result.score_label || ''}`;
+  document.getElementById('res-score-badge').style.background = scoreColor;
+  document.getElementById('res-score-badge').style.color = scoreText;
+  document.getElementById('res-assessment').textContent = result.assessment || '';
+  document.getElementById('res-signals').innerHTML = (result.signals || '').replace(/•/g, '<br>•').replace(/^<br>/, '');
+  document.getElementById('res-flags').innerHTML = (result.flags || '').replace(/•/g, '<br>•').replace(/^<br>/, '');
+  document.getElementById('res-email').textContent = result.email || '';
+  document.getElementById('research-result').classList.remove('hidden');
+}
+
+async function saveResearchedProspect() {
+  if (!currentResearchData) return;
+  const { result, url } = currentResearchData;
+  const assigned = document.getElementById('research-assigned').value;
+  const emailDraft = document.getElementById('res-email').textContent;
+  const score = parseInt(result.score) || 0;
+
+  const data = {
+    name: result.company_name || 'Unknown',
+    company: result.company_name || '',
+    email: '',
+    source: 'AI Research',
+    notes: `SCORE:${score}\n\nFIT ASSESSMENT:\n${result.assessment}\n\nSIGNALS:\n${result.signals}\n\nFLAGS:\n${result.flags}\n\nWEBSITE: ${url || ''}`,
+    suggested_approach: emailDraft,
+    assigned_to: assigned || null,
+    status: 'New'
+  };
+
+  try { await sbInsert('leads', data); } catch(e) { toast('Error: '+e.message, 'error'); return; }
+  toast('Prospect saved with fit score & draft email!', 'success');
+  document.getElementById('research-result').classList.add('hidden');
+  document.getElementById('research-url').value = '';
+  document.getElementById('research-company').value = '';
+  currentResearchData = null;
+  loadLeads();
+}
+
+// ─── AI EMAIL FUNCTIONS ────────────────────────────────────────────────────────
+async function callClaude(prompt) {
+  const res = await fetch(CLAUDE_API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  const data = await res.json();
+  return data.content?.[0]?.text || '';
+}
+
+async function generateTradeShowEmail() {
+  const name = document.getElementById('ts-name').value.trim();
+  const company = document.getElementById('ts-company').value.trim();
+  const show = document.getElementById('ts-show').value;
+  const notes = document.getElementById('ts-notes').value.trim();
+  const from = document.getElementById('ts-from').value;
+  if (!name || !notes) { toast('Please fill in the name and meeting notes', 'error'); return; }
+
+  const btn = document.getElementById('ts-btn');
+  btn.textContent = '⏳ Generating...'; btn.disabled = true;
+
+  const prompt = `You are writing a post-trade-show follow-up email on behalf of ${from || 'a salesperson'} at Big Skies, a boutique luxury camp/lodge in Africa.
+
+They just met ${name}${company ? ' from ' + company : ''} at ${show || 'a trade show'}. Here are their meeting notes:
+
+"${notes}"
+
+Write a warm, personal, non-generic follow-up email. Extract key details from the notes (personal details like hobbies, specific requests, dates mentioned, their business focus). Reference these naturally — it should feel like a real email between people who just had a good conversation, not a template.
+
+The email should:
+- Start with their first name (${name})
+- Reference 1-2 specific personal things from the meeting naturally
+- Briefly recap next steps or what was promised
+- Be warm but professional — the tone of someone who genuinely enjoyed the chat
+- End with ${from ? from.split(' ')[0] : 'the salesperson'}'s name
+- Be 150-220 words
+- NO subject line prefix, just the email body
+
+Do not use clichés like "It was great to meet you" as an opener. Be original.`;
+
+  try {
+    const email = await callClaude(prompt);
+    document.getElementById('ts-email-content').textContent = email;
+    document.getElementById('ts-result').classList.remove('hidden');
+  } catch(e) { toast('AI error — check your connection', 'error'); }
+  btn.textContent = '✨ Generate personalised email draft'; btn.disabled = false;
+}
+
+async function saveTradeShowInteraction() {
+  const name = document.getElementById('ts-name').value.trim();
+  const company = document.getElementById('ts-company').value.trim();
+  const show = document.getElementById('ts-show').value;
+  const notes = document.getElementById('ts-notes').value.trim();
+  const from = document.getElementById('ts-salesperson') ? document.getElementById('ts-salesperson').value : '';
+  const emailDraft = document.getElementById('ts-email-content').textContent;
+
+  // Find matching agent or create interaction without agent
+  const matchedAgent = allAgents.find(a =>
+    a.name.toLowerCase().includes(name.toLowerCase()) ||
+    (company && a.company && a.company.toLowerCase().includes(company.toLowerCase()))
+  );
+
+  const data = {
+    agent_id: matchedAgent ? matchedAgent.id : null,
+    type: 'Trade Show',
+    subject: `${show} — meeting with ${name}${company ? ', '+company : ''}`,
+    body: notes,
+    draft_email: emailDraft,
+    trade_show: show,
+    assigned_to: from || null
+  };
+
+  try { await sbInsert('interactions', data); } catch(e) { toast('Error saving: '+e.message, 'error'); return; }
+
+  // If no agent match, save as lead
+  if (!matchedAgent) {
+    await sbInsert('leads', { name, company, source: 'Trade Show', trade_show: show, notes, status: 'Contacted', assigned_to: from || null });
+    toast('Saved! Added as new prospect (no existing agent match found)', 'success');
+  } else {
+    await sbUpdate('agents', { last_contacted: new Date().toISOString() }, 'id=eq.'+matchedAgent.id);
+    toast('Interaction saved to ' + matchedAgent.name + "'s profile", 'success');
+  }
+}
+
+async function generateColdEmail() {
+  const name = document.getElementById('cold-name').value.trim();
+  const company = document.getElementById('cold-company').value.trim();
+  const country = document.getElementById('cold-country').value.trim();
+  const about = document.getElementById('cold-about').value.trim();
+  const fit = document.getElementById('cold-fit').value.trim();
+  const from = document.getElementById('cold-from').value;
+  const tone = document.getElementById('cold-tone').value;
+  if (!name) { toast('Please enter their name', 'error'); return; }
+
+  document.getElementById('cold-email-content').textContent = '⏳ Generating...';
+  document.getElementById('cold-result').classList.remove('hidden');
+
+  const prompt = `Write a cold outreach email from ${from || 'a salesperson'} at Big Skies, a boutique luxury safari camp/lodge in Africa, to ${name}${company ? ' at ' + company : ''}${country ? ' based in ' + country : ''}.
+
+What we know about them: ${about || 'found on LinkedIn'}
+Why Big Skies is a good fit: ${fit || 'our boutique offering matches their client base'}
+Tone: ${tone}
+
+The email should:
+- Feel genuinely personal and researched, not like a sales blast
+- Reference something specific about their business/focus that made us reach out to THEM specifically
+- Briefly explain Big Skies and why there might be a good partnership
+- Not be pushy — offer to share more or have a quick call if they're interested
+- Be 120-180 words
+- Start with "Hi ${name},"
+- Sign off with ${from ? from.split(' ')[0] : 'the team'} at Big Skies
+- NO subject line, just the email body
+
+Make it sound like a real person wrote it, not a template. Avoid "I hope this finds you well" and similar clichés.`;
+
+  try {
+    const email = await callClaude(prompt);
+    document.getElementById('cold-email-content').textContent = email;
+  } catch(e) { toast('AI error', 'error'); }
+}
+
+async function generateFollowupEmail() {
+  const agentId = document.getElementById('fu-agent').value;
+  const agent = allAgents.find(a => a.id === agentId);
+  const context = document.getElementById('fu-context').value.trim();
+  const from = document.getElementById('fu-from').value;
+  if (!context) { toast('Please describe what you want to mention', 'error'); return; }
+
+  document.getElementById('fu-email-content').textContent = '⏳ Generating...';
+  document.getElementById('fu-result').classList.remove('hidden');
+
+  const prompt = `Write a warm follow-up email from ${from || 'a salesperson'} at Big Skies, a boutique luxury camp/lodge in Africa, to ${agent ? agent.name : 'an agent'}${agent && agent.company ? ' at ' + agent.company : ''}.
+
+Context about them: ${agent ? `They are a ${agent.type || 'travel agent'} based in ${agent.country || 'unknown market'}, commission rate ${agent.commission_rate || 10}%. Notes: ${agent.notes || 'none'}` : ''}
+
+What to mention in this email: ${context}
+
+Write a natural, warm check-in email. Reference the relationship — this isn't a cold email, they know each other. Be friendly, helpful, not salesy. 120-160 words. Sign off with ${from ? from.split(' ')[0] : 'the team'}.`;
+
+  try {
+    const email = await callClaude(prompt);
+    document.getElementById('fu-email-content').textContent = email;
+  } catch(e) { toast('AI error', 'error'); }
+}
+
+async function generateCustomEmail() {
+  const to = document.getElementById('custom-to').value.trim();
+  const brief = document.getElementById('custom-brief').value.trim();
+  const from = document.getElementById('custom-from').value;
+  if (!brief) { toast('Please describe the email', 'error'); return; }
+
+  document.getElementById('custom-email-content').textContent = '⏳ Generating...';
+  document.getElementById('custom-result').classList.remove('hidden');
+
+  const prompt = `Write a professional email from ${from || 'a salesperson'} at Big Skies, a boutique luxury safari camp/lodge in Africa, to ${to || 'a contact'}.
+
+Brief: ${brief}
+
+Write a clear, natural email. Appropriate length and tone for the brief. Sign off with ${from ? from.split(' ')[0] : 'the team'} at Big Skies. No subject line, just the body.`;
+
+  try {
+    const email = await callClaude(prompt);
+    document.getElementById('custom-email-content').textContent = email;
+  } catch(e) { toast('AI error', 'error'); }
+}
+
+function populateFollowupSelect() {
+  const sel = document.getElementById('fu-agent');
+  sel.innerHTML = '<option value="">Select from your agents...</option>' +
+    allAgents.map(a => `<option value="${a.id}">${a.name}${a.company ? ' — '+a.company : ''}</option>`).join('');
+}
+
+async function saveAsLead() {
+  const name = document.getElementById('cold-name').value.trim();
+  const company = document.getElementById('cold-company').value.trim();
+  if (!name) return;
+  await sbInsert('leads', { name, company, source: 'LinkedIn', status: 'Contacted' });
+  toast('Saved as prospect!', 'success');
+}
+
+// ─── EXPORT ───────────────────────────────────────────────────────────────────
+function exportAgents() {
+  const rows = allAgents.map(a => ({
+    Name: a.name, Company: a.company, Type: a.type, Email: a.email,
+    Phone: a.phone, Country: a.country, Commission: a.commission_rate + '%',
+    'Assigned To': a.assigned_to, Status: a.status,
+    'Last Contacted': a.last_contacted ? new Date(a.last_contacted).toLocaleDateString() : '',
+    Notes: a.notes, LinkedIn: a.linkedin_url, Website: a.website
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Agents & DMCs');
+  XLSX.writeFile(wb, `BigSkies_Agents_${new Date().toISOString().slice(0,10)}.xlsx`);
+  toast('Exported!', 'success');
+}
+
+function exportLeads() {
+  const rows = allLeads.map(l => ({
+    Name: l.name, Company: l.company, Email: l.email, Source: l.source,
+    'Trade Show': l.trade_show, 'Assigned To': l.assigned_to,
+    Status: l.status, Notes: l.notes,
+    Added: new Date(l.created_at).toLocaleDateString()
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Prospects');
+  XLSX.writeFile(wb, `BigSkies_Prospects_${new Date().toISOString().slice(0,10)}.xlsx`);
+  toast('Exported!', 'success');
+}
+
+// ─── COMPOSE TABS ─────────────────────────────────────────────────────────────
+function switchComposeTab(tab, el) {
+  ['cold','followup','custom'].forEach(t => document.getElementById('compose-'+t).classList.toggle('hidden', t !== tab));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  if (tab === 'followup') populateFollowupSelect();
+}
+
+// ─── SALES PACK BUILDER ───────────────────────────────────────────────────────
+const PACK_ASSETS = {
+  'pack-gugs':        { label: 'Big Skies Gugs — Wetu Portfolio',    linkId: 'link-gugs-wetu',    default: 'https://wetu.com/iBrochure/en/Home/215676/big_skies_gugs' },
+  'pack-ubunye':      { label: 'Big Skies Ubunye — Wetu Portfolio',  linkId: 'link-ubunye-wetu',  default: 'https://wetu.com/... (update me)' },
+  'pack-rate-gugs':   { label: 'Gugs Rate Sheet 2025/26',            linkId: 'link-rate-gugs',    default: 'https://drive.google.com/... (update me)' },
+  'pack-rate-ubunye': { label: 'Ubunye Rate Sheet 2025/26',          linkId: 'link-rate-ubunye',  default: 'https://drive.google.com/... (update me)' },
+  'pack-rate-turtle': { label: 'Turtle Season Rates 2025/26',        linkId: 'link-rate-turtle',  default: 'https://drive.google.com/... (update me)' },
+  'pack-website':     { label: 'Visit bigskies.travel',              linkId: 'link-website',      default: 'https://bigskies.travel' },
+  'pack-mailer':      { label: 'Join our newsletter',                linkId: 'link-mailer',       default: 'https://... (update me)' },
+  'pack-booking':     { label: 'Book directly via Nightsbridge',     linkId: 'link-booking',      default: 'https://book.nightsbridge.com/30298' },
+};
+
+function getLink(asset) {
+  const el = document.getElementById(asset.linkId);
+  return (el && el.value && !el.value.includes('update me')) ? el.value : asset.default;
+}
+
+function buildPackText() {
+  const checked = Object.entries(PACK_ASSETS).filter(([id]) => document.getElementById(id)?.checked);
+  if (!checked.length) return '';
+  const lines = checked.map(([, asset]) => `· ${asset.label}: ${getLink(asset)}`);
+  return `\n\n—\nUseful links:\n${lines.join('\n')}`;
+}
+
+function updatePackPreview() {
+  const text = buildPackText();
+  const preview = document.getElementById('pack-preview-text');
+  const wrap = document.getElementById('pack-live-preview');
+  if (!text) { wrap.classList.add('hidden'); return; }
+  wrap.classList.remove('hidden');
+  preview.innerHTML = text.replace(/\n/g,'<br>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" style="color:var(--sky)">$1</a>');
+
+  // Update all result previews
+  ['cold','fu','custom'].forEach(prefix => {
+    const el = document.getElementById(`${prefix}-pack-preview`);
+    if (!el) return;
+    if (text) { el.classList.remove('hidden'); el.innerHTML = '<strong style="font-size:11px;color:var(--sky)">Links appended:</strong><br>' + text.replace(/\n/g,'<br>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" style="color:var(--sky)">$1</a>'); }
+    else { el.classList.add('hidden'); }
+  });
+}
+
+function copyFullEmail(emailId, previewId) {
+  const emailText = document.getElementById(emailId).textContent;
+  const packText = buildPackText();
+  const full = emailText + packText;
+  navigator.clipboard.writeText(full).then(() => toast('Copied with links!', 'success'));
+}
+
+function applyPreset(name) {
+  const presets = {
+    cold:   ['pack-gugs','pack-ubunye','pack-website'],
+    full:   ['pack-gugs','pack-ubunye','pack-rate-gugs','pack-rate-ubunye','pack-website','pack-booking'],
+    turtle: ['pack-gugs','pack-ubunye','pack-rate-turtle','pack-website'],
+    none:   []
+  };
+  Object.keys(PACK_ASSETS).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.checked = (presets[name] || []).includes(id);
+  });
+  updatePackPreview();
+}
+
+function saveLinks() {
+  const data = {};
+  Object.values(PACK_ASSETS).forEach(a => {
+    const el = document.getElementById(a.linkId);
+    if (el) data[a.linkId] = el.value;
+  });
+  localStorage.setItem('bs_pack_links', JSON.stringify(data));
+}
+
+function loadSavedLinks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('bs_pack_links') || '{}');
+    Object.entries(saved).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el && val) el.value = val;
+    });
+  } catch(e) {}
+}
+
+function toggleManageLinks() {
+  const el = document.getElementById('manage-links');
+  el.classList.toggle('hidden');
+  if (!el.classList.contains('hidden')) loadSavedLinks();
+}
+
+// ─── UTILITIES ────────────────────────────────────────────────────────────────
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+function toast(msg, type = '') {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type ? ' '+type : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+function timeAgo(dateStr) {
+  const diff = Date.now() - new Date(dateStr);
+  const mins = Math.floor(diff/60000);
+  if (mins < 60) return mins + 'm ago';
+  const hrs = Math.floor(diff/3600000);
+  if (hrs < 24) return hrs + 'h ago';
+  const days = Math.floor(diff/86400000);
+  if (days < 30) return days + 'd ago';
+  return new Date(dateStr).toLocaleDateString('en-ZA');
+}
+
+function copyEmail() { copyEmailById('ts-email-content'); }
+function copyEmailById(id) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard!', 'success'));
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+async function init() {
+  await loadDashboard();
+  loadSavedLinks();
+}
+
+init();
+</script>
+</body>
+</html>
